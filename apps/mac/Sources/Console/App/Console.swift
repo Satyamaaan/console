@@ -63,6 +63,10 @@ final class Console: NSObject, NSApplicationDelegate {
             if let close = guide.closePanel { close() } else { MenuBarItem.open() }
         }
         resume()
+        Task {
+            try? await Task.sleep(for: Rehearsal.delay)
+            if guide.closePanel == nil { Rehearsal.run(self) }
+        }
     }
 
     /// Everything is let go of already, so quitting has nothing to wait for.

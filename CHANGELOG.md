@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improved how fast Console opens the first time after launch
+
 ## 1.6.0
 
 - Improved scrolling, the slide back from settings & memory use, by [Satyamaaan](https://github.com/Satyamaaan)
