@@ -10,8 +10,10 @@ struct UtilitySection: View {
     var body: some View {
         PanelSection(title: utility.name, icon: utility.icon, sections: sections) {
             if !utility.meters.isEmpty {
-                CardGrid(columns: utility.meters.count) { ForEach(utility.meters) { MeterTile(meter: $0) } }
-                    .stillOutOfSight()
+                CardGrid(columns: min(utility.meters.count, Theme.Size.columns)) {
+                    ForEach(utility.meters) { MeterTile(meter: $0) }
+                }
+                .stillOutOfSight()
             }
             ForEach(utility.rankings) { ranking in
                 RowCard { RankingRows(ranking: ranking) }.stillOutOfSight()

@@ -1,4 +1,5 @@
 import Activity
+import Agents
 import AppKit
 import ConsoleKit
 import Hide
@@ -17,9 +18,9 @@ struct ConsoleApp: App {
         MenuBarExtra {
             Root(
                 utilities: console.utilities, login: console.login, updater: console.updater, guide: console.guide,
-                hotkey: console.hotkey)
+                hotkey: console.hotkey, usage: console.usage)
         } label: {
-            MenuBarIcon(utilities: console.utilities)
+            MenuBarIcon(utilities: console.utilities, usage: console.usage)
         }
         .menuBarExtraStyle(.window)
     }
@@ -29,7 +30,7 @@ struct ConsoleApp: App {
 final class Console: NSObject, NSApplicationDelegate {
     /// Every utility, in panel order. Adding one is a module under `Sources/Utilities` plus a line here. Made on
     /// first use, after the check below, so a copy that steps aside never starts anything.
-    lazy var utilities: [any Utility] = [Stim(), Tools(), Hide(), Activity(), Storage()]
+    lazy var utilities: [any Utility] = [Stim(), Tools(), Hide(), Activity(), Agents(), Storage()]
     lazy var login = Login()
     lazy var updater = Updater(
         host: .init(
@@ -40,6 +41,7 @@ final class Console: NSObject, NSApplicationDelegate {
             quit: { [unowned self] in await quit() }))
     lazy var guide = Guide()
     lazy var hotkey = Hotkey()
+    lazy var usage = MenuBarUsage { [unowned self] isOn in utilities.forEach { $0.follow(isOn) } }
     /// One for every card with live video.
     private lazy var stages = utilities.flatMap(\.cards).compactMap(\.video).map { Stage($0) }
 

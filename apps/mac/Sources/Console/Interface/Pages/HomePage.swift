@@ -8,8 +8,11 @@ struct HomePage: View {
     @Environment(\.look) private var look
 
     var body: some View {
-        SectionStack(places: utilities.map { sections.names.firstIndex(of: $0.name) ?? 0 }, lifted: lifted) {
-            ForEach(utilities.indices, id: \.self) { index in
+        let shown = utilities.indices.filter { utilities[$0].isShown }
+        SectionStack(
+            places: shown.map { sections.names.firstIndex(of: utilities[$0].name) ?? 0 }, lifted: lifted(in: shown)
+        ) {
+            ForEach(shown, id: \.self) { index in
                 let utility = utilities[index], isLifted = sections.lifted?.name == utility.name
                 UtilitySection(utility: utility, sections: sections)
                     .background {
@@ -26,13 +29,16 @@ struct HomePage: View {
             }
         }
         .dropdowns()
+        .onChange(of: shown, initial: true) {
+            sections.hidden = Set(utilities.filter { !$0.isShown }.map(\.name))
+        }
         .sensoryFeedback(.alignment, trigger: sections.names)
         // The panel can close with the button still down.
         .onDisappear { sections.drop() }
     }
 
-    private var lifted: (index: Int, top: CGFloat)? {
-        guard let lifted = sections.lifted, let index = utilities.firstIndex(where: { $0.name == lifted.name })
+    private func lifted(in shown: [Int]) -> (index: Int, top: CGFloat)? {
+        guard let lifted = sections.lifted, let index = shown.firstIndex(where: { utilities[$0].name == lifted.name })
         else { return nil }
         return (index, lifted.top)
     }

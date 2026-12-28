@@ -39,7 +39,7 @@ apps/
           Components/     Every reusable view
           Style/          Theme (all design tokens), backdrop, press and fade
       ConsoleKit/         What the app and features share
-        Contract/         Utility, Card, Video, Meter, Ranking, Notice, Status, Action
+        Contract/         Utility, Card, Video, Meter, Ranking, Notice, Status, Levels, Action
         Permissions/      Switch, Permission, PermissionRequest, Registration
         Support/          Icon, Glyph, Bytes, Command, Problem, Processes, Log, Overlay, PrivateCall
       Utilities/          One folder per feature
@@ -48,6 +48,7 @@ apps/
         Hide/             "Interface": tweaks, autohiding, and ProtectionOverride
         Activity/         Memory, CPU, quitting apps
           Ports/          What runs on open ports, a peek at its page, and killing it
+        Agents/           Session & weekly limits, asked of Claude Code
         Storage/          Disk space, and what can be cleared
     Resources/            App icon, accent color, fonts, Info.plist, the AppleScript dictionary
     Tests/                What breaks quietly
@@ -123,7 +124,7 @@ Native, monochrome, quiet. If a detail stands out, it's probably wrong.
 | A page of the panel | `PageScroll`, so each keeps its own place |
 | A section of any page | `PanelSection` |
 | A card | `Tile` in a `CardGrid`; `CardTile` when it's a switch or opens something |
-| A reading | `Meter`, drawn by `MeterTile`. Give it a `share` when it's part of a whole, and a `short` value if it's long |
+| A reading | `Meter`, drawn by `MeterTile`. Give it a `share` when it's part of a whole, `isPicture` to draw that as dots, and a `short` value if it's long |
 | A list | `Row`s on a `RowCard`, split by `RowSeparator` |
 | A row that does something | `RowButton`; `SwitchRow` and `DropdownRow` are built on it |
 | A dropdown | `DropdownRow`, or `dropdown(_:choice:isOpen:mark:)` on anything else, with an enum that's a `DropdownChoice`. Never `Picker` or `Menu` |
@@ -134,7 +135,7 @@ Native, monochrome, quiet. If a detail stands out, it's probably wrong.
 | A window over everything | `Overlay` |
 
 - **Themes:** there are three, and `Look` is the one picked. **Glass**, the default, is rounded, with macOS's own switches. **Mono** is square and flat, switches too. **Dot** is flat, and draws icons, switches, lines and readings in dots with `DotMatrix`. Views take surfaces and corners from `@Environment(\.look)`, and only `Components/` lays things out differently. Check every change in all three, in light and dark
-- **Color** is only for what's on, its picker in settings, and the menu bar badge. It comes from `toggleColor()`, never `.tint` of your own
+- **Color** is only for what's on, its picker in settings, the menu bar badge, and the time marked on a reading's dots. It comes from `toggleColor()`, never `.tint` of your own
 - **Surfaces** use `glass(_:in:)`. In Glass, raised ones are lighter than the panel, in light and dark. In Mono and Dot, what's on is the lightest. What you type into is sunken: `look.well`. Liquid Glass is only for the header button; it washes out text
 - **Corners** come from `Look`, or `Theme.Shape` for what's the same in all. The panel's 16 matches macOS's own window shape; don't change it
 - **Cards are one column wide.** An odd one leaves a gap; never stretch it to fill the row

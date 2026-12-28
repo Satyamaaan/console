@@ -16,6 +16,7 @@ struct Root: View {
     let updater: Updater
     let guide: Guide
     let hotkey: Hotkey
+    let usage: MenuBarUsage
     @Environment(\.dismiss) private var dismiss
     @State private var page = Page.home
     /// The page beside home. It keeps showing while it slides away.
@@ -25,12 +26,13 @@ struct Root: View {
     @State private var sideScroll = ScrollPosition(edge: .top)
     @State private var sections: Sections
 
-    init(utilities: [any Utility], login: Login, updater: Updater, guide: Guide, hotkey: Hotkey) {
+    init(utilities: [any Utility], login: Login, updater: Updater, guide: Guide, hotkey: Hotkey, usage: MenuBarUsage) {
         self.utilities = utilities
         self.login = login
         self.updater = updater
         self.guide = guide
         self.hotkey = hotkey
+        self.usage = usage
         _sections = State(initialValue: Sections(utilities.map(\.name)))
     }
 
@@ -94,7 +96,9 @@ struct Root: View {
                         ?? [])
             }
         } else {
-            SettingsPage(login: login, updater: updater, hotkey: hotkey)
+            SettingsPage(
+                login: login, updater: updater, hotkey: hotkey,
+                usage: utilities.contains { $0.levels != nil } ? usage : nil)
         }
     }
 

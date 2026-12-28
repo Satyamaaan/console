@@ -10,6 +10,7 @@ struct MeterTile: View {
     var body: some View {
         Group {
             switch look {
+            case _ where meter.isPicture: DotsTile(meter: meter)
             case .glass: Tile(glyph: .icon(meter.icon), title: meter.title, detail: meter.value) { EmptyView() }
             case .mono: bar
             case .dot: DotMeter(meter: meter)

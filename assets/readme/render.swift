@@ -29,6 +29,13 @@ let activity = [
     Meter(icon: .chip, title: "Memory", value: "18/32 GB used", short: "18/32 GB", share: 18 / 32),
     Meter(icon: .processor, title: "CPU", value: "12%", share: 0.12),
 ]
+let agents: [Meter] = {
+    var session = Meter(icon: .claude, title: "Claude session", value: "Resets 4:30 PM", share: 0.38)
+    session.elapsed = 0.62
+    var week = Meter(icon: .claude, title: "Claude week", value: "Resets Wed", share: 0.71)
+    week.elapsed = 0.55
+    return [session, week]
+}()
 typealias Entry = (icon: Icon, title: String, detail: String?, value: String)
 let junk: [Entry] = [
     (.hammer, "Build files", nil, "11.8 GB"), (.phone, "Simulators", nil, "6.4 GB"),
@@ -640,15 +647,40 @@ extension CGPath {
                 y += rows * (Theme.Size.card + Theme.Space.gap) - Theme.Space.gap + Theme.Space.section
             }
             y = section("Activity", .analytics, width: inside, y: y)
-            let column = (inside - Theme.Space.gap) / 2
-            for (index, meter) in activity.enumerated() {
-                tile(
-                    .icon(meter.icon), meter.title, meter.value, isOn: nil,
-                    x: CGFloat(index) * (column + Theme.Space.gap), y: y, width: column)
-            }
+            readings(activity, width: inside, y: y)
         }
         body += "</g>"
         fit = 1
+    }
+
+    /// Readings as Glass draws them, two to a row.
+    private func readings(_ meters: [Meter], width: CGFloat, y: CGFloat = 0) {
+        let column = (width - Theme.Space.gap) / 2, step = Theme.Size.card + Theme.Space.gap
+        for (index, meter) in meters.enumerated() {
+            tile(
+                .icon(meter.icon), meter.title, meter.value, isOn: nil,
+                x: CGFloat(index % 2) * (column + Theme.Space.gap), y: y + CGFloat(index / 2) * step, width: column)
+        }
+    }
+
+    /// `DotsTile` as Glass draws it, side by side.
+    private func fields(_ meters: [Meter], width: CGFloat) {
+        let column = (width - Theme.Space.gap) / 2, inset = Theme.Space.inset, tall = Theme.Size.card
+        let titles = Theme.Typeface.title, details = Theme.Typeface.detail, rows = Theme.Dot.fieldRows
+        for (index, meter) in meters.enumerated() {
+            at(CGFloat(index) * (column + Theme.Space.gap), 0) {
+                card(CGRect(x: 0, y: 0, width: column, height: tall))
+                let field = CGRect(x: inset, y: inset, width: column - 2 * inset, height: tall), share = meter.share ?? 0
+                dots(
+                    HundredDots(rows: rows, share: share, isRest: true, without: meter.elapsed).path(in: field),
+                    NSColor(Theme.Dot.off))
+                dots(HundredDots(rows: rows, share: share, without: meter.elapsed).path(in: field), primary)
+                dots(HundredDots(rows: rows, share: share, column: meter.elapsed).path(in: field), .systemOrange)
+                let low = tall - inset - height(details)
+                text(meter.title, titles, primary, x: inset, middle: low - Theme.Space.lines - height(titles) / 2, weight: 16)
+                text(meter.value, details, secondary, x: inset, middle: low + height(details) / 2, weight: dark ? 16 : 0)
+            }
+        }
     }
 
     /// `SectionHeading`. Gives back where its cards start.
@@ -760,6 +792,10 @@ extension CGPath {
                 "Open ports", "Peek at what’s running, then kill it", CGSize(width: cards, height: list),
                 { self.rows(ports, width: cards) }
             ),
+            (
+                "Claude limits", "On the panel & in the menu bar", CGSize(width: cards, height: Theme.Size.card),
+                { self.fields(agents, width: cards) }
+            ),
         ]
         let frames = [
             CGRect(x: 0, y: 0, width: half, height: 612), CGRect(x: half + gap, y: 0, width: half, height: 252),
@@ -767,6 +803,7 @@ extension CGPath {
             CGRect(x: 0, y: 914, width: half, height: 252), CGRect(x: half + gap, y: 914, width: half, height: 252),
             CGRect(x: 0, y: 1182, width: width, height: 384),
             CGRect(x: 0, y: 1582, width: half, height: 344), CGRect(x: half + gap, y: 1582, width: half, height: 344),
+            CGRect(x: 0, y: 1942, width: width, height: 160),
         ]
         var y: CGFloat = 0
         for (show, frame) in zip(shows, frames) {

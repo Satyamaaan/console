@@ -75,6 +75,12 @@ Behavior we learned the hard way. Read the part you're changing, and add what yo
 - **Check again right before deleting**
 - **Never trust a project's git settings.** They can name commands for git to run, and a clone can carry them as plain files. Ask only through `Project.ask`
 
+## Agents
+
+- **Ask the agent's own tool, never its website.** It signs in and goes online by itself, so Console holds no key and makes no request. Asking uses none of the plan, but starts a process, so with the panel closed it's every five minutes
+- **Claude Code** answers `get_usage` over `--input-format stream-json`. Seen in 2.1.358, and not documented. `--safe-mode` keeps the user's plugins, hooks and servers from starting too
+- **Apps don't get the Terminal's `PATH`.** `Agent` looks where the installers put them.
+
 ## Other
 
 - **Apple ships an app called Console.** Match ours by bundle ID or path, never by name

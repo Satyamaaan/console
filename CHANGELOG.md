@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added Agents section with Claude's session & weekly limits
+- Added what's left of Claude's limits to the menu bar icon, with a switch in settings
+
 ## 1.6.0
 
 - Improved scrolling, the slide back from settings & memory use, by [Satyamaaan](https://github.com/Satyamaaan)

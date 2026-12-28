@@ -5,6 +5,8 @@ import SwiftUI
 final class Sections {
     /// Every section's name, in the order they show.
     private(set) var names: [String]
+    /// Sections with nothing to show. They keep their place, and the others move past them.
+    var hidden: Set<String> = []
     /// The section being dragged, and where its top is.
     private(set) var lifted: Lifted?
     /// The one dragged last stays above the others, so it doesn't slip under them as it lands.
@@ -46,7 +48,7 @@ final class Sections {
     func drag(_ name: String, from start: CGFloat, to now: CGFloat) {
         pointer = now
         if lifted == nil {
-            let before = names.prefix { $0 != name }.map { heights[$0] ?? 0 }
+            let before = shown.prefix { $0 != name }.map { heights[$0] ?? 0 }
             let top = Self.slots(before).last ?? 0
             grip = start + reading.offset - top
             self.top = name
@@ -73,11 +75,11 @@ final class Sections {
         guard var lifted else { return }
         lifted.top = pointer + reading.offset - grip
         self.lifted = lifted
-        let others = names.filter { $0 != lifted.name }
+        let others = shown.filter { $0 != lifted.name }
         let slots = Self.slots(others.map { heights[$0] ?? 0 })
         var order = others
         order.insert(lifted.name, at: Self.nearest(to: lifted.top, in: slots))
-        if order != names { withAnimation(Theme.Motion.page) { names = order } }
+        if order != shown { withAnimation(Theme.Motion.page) { names = Self.merge(order, with: names) } }
     }
 
     /// Scrolls while the pointer is near the top or bottom, faster the closer it gets.
@@ -99,17 +101,21 @@ final class Sections {
     // MARK: Without dragging
 
     func canMove(_ name: String, by places: Int) -> Bool {
-        names.firstIndex(of: name).map { names.indices.contains($0 + places) } ?? false
+        shown.firstIndex(of: name).map { shown.indices.contains($0 + places) } ?? false
     }
 
     func move(_ name: String, by places: Int) {
-        guard canMove(name, by: places), let index = names.firstIndex(of: name) else { return }
+        guard canMove(name, by: places), let index = shown.firstIndex(of: name) else { return }
+        var order = shown
+        order.swapAt(index, index + places)
         top = name
-        withAnimation(Theme.Motion.page) { names.swapAt(index, index + places) }
+        withAnimation(Theme.Motion.page) { names = Self.merge(order, with: names) }
         save()
     }
 
     // MARK: Working it out
+
+    private var shown: [String] { names.filter { !hidden.contains($0) } }
 
     private func save() { defaults.set(names, forKey: Self.key) }
 

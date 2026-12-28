@@ -36,6 +36,11 @@ enum Theme {
         /// Room to the logo's right, so the badge can sit a little beyond its corner. Always there, so the icon
         /// never changes width.
         static let menuBarOverhang: CGFloat = 2
+        /// Showing levels, the logo is cut in two halves this far apart, which drain between the logo's own top and
+        /// bottom. Anything left shows at least a little.
+        static let menuBarSplit: CGFloat = 1.5
+        static let menuBarInset: CGFloat = 2
+        static let menuBarLeast: CGFloat = 2
         /// Between floating windows, and from them to the screen's edge.
         static let margin: CGFloat = 8
         static let icon: CGFloat = 20
@@ -119,6 +124,10 @@ enum Theme {
         /// The menu bar badge: a deep yellow while Stim keeps the Mac awake, red for Stim+.
         static let badgeOn = NSColor(srgbRed: 1, green: 0.72, blue: 0, alpha: 1)
         static let badgeStrong = NSColor.systemRed
+        /// The part of the menu bar icon that isn't filled.
+        static let unfilled: CGFloat = 0.4
+        /// Where the time is now, on a reading's dots.
+        static let now = Color(nsColor: .systemOrange)
         /// Behind a section being dragged, so what it passes over doesn't show through.
         static let lifted = Material.ultraThin
         /// A switch's knob, in light and dark.
@@ -240,6 +249,9 @@ enum Theme {
         static let barHeight: CGFloat = 10
         static let barColumns = 27
         static let barRows = 2
+        /// A hundred of them, on a tall card and on a low one.
+        static let fieldRows = 5
+        static let fieldRowsLow = 4
         /// Its number, no taller than its digits.
         static let number: CGFloat = 28
         /// A tiny picture of the theme.

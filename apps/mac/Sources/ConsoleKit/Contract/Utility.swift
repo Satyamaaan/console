@@ -6,6 +6,8 @@ public protocol Utility: AnyObject {
     var name: String { get }
     /// A small icon beside the section label.
     var icon: Icon { get }
+    /// Its section is on the panel. Not when there's nothing in it for this user.
+    var isShown: Bool { get }
     /// Live readings, shown as cards side by side above the switches.
     var meters: [Meter] { get }
     /// Switches, shown as rows on one card per section.
@@ -17,6 +19,10 @@ public protocol Utility: AnyObject {
     /// Something running that the user should see without opening the panel, such as keeping the Mac awake. The
     /// menu bar icon shows it.
     var status: Status? { get }
+    /// How much of something is left, for the menu bar icon to show. Only when it's known.
+    var levels: Levels? { get }
+    /// The menu bar shows `levels`, so it has to stay current while the panel is closed, or no longer does.
+    func follow(_ isFollowed: Bool)
     /// Nothing is running that a restart would cut short, so Console may update itself.
     var isIdle: Bool { get }
     /// What's running now, for `resume` to bring back when Console reopens after an update; nil when nothing is.
@@ -32,11 +38,14 @@ public protocol Utility: AnyObject {
 }
 
 public extension Utility {
+    var isShown: Bool { true }
     var meters: [Meter] { [] }
     var cards: [Card] { [] }
     var rankings: [Ranking] { [] }
     var notices: [Notice] { [] }
     var status: Status? { nil }
+    var levels: Levels? { nil }
+    func follow(_ isFollowed: Bool) {}
     var isIdle: Bool { status == nil }
     var resumption: String? { nil }
     func resume(_ value: String) {}

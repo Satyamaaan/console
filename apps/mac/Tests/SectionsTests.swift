@@ -57,6 +57,18 @@ final class SectionsTests {
         #expect(self.sections().names == sections.names)
     }
 
+    @Test func movesPastSectionsThatAreHidden() {
+        let sections = sections()
+        sections.hidden = ["Tools"]
+        #expect(sections.canMove("Interface", by: -1))
+        sections.move("Interface", by: -1)
+        #expect(sections.names == ["Interface", "Power", "Tools", "Storage"])
+        #expect(!sections.canMove("Interface", by: -1))
+        sections.drag("Interface", from: 0, to: 64)
+        #expect(sections.names == ["Power", "Tools", "Interface", "Storage"])
+        sections.drop()
+    }
+
     @Test func newSectionsGoWhereTheyBelongAndOldOnesGo() {
         #expect(Sections.merge([], with: names) == names)
         #expect(

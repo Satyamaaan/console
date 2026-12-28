@@ -8,6 +8,8 @@ struct SettingsPage: View {
     let login: Login
     let updater: Updater
     let hotkey: Hotkey
+    /// Nil when there's no usage to show.
+    var usage: MenuBarUsage?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.section) {
@@ -33,6 +35,10 @@ struct SettingsPage: View {
                 RowCard {
                     ShortcutRow(title: "Keyboard shortcut", hotkey: hotkey)
                     RowSeparator(icons: false)
+                    if let usage {
+                        SwitchRow(card: usage.card)
+                        RowSeparator(icons: false)
+                    }
                     RowButton(title: "Quit Console") {
                         NSApp.terminate(nil)
                     } control: { _ in
